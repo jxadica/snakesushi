@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="az">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ana səhifə — SnakeSushi</title>
+
+  <!-- Fonts: Exo 2 (for headings/nav) + Inter (body) -->
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="./css/style.css">
+</head>
+<body>
+  <!-- Header -->
+  <header class="site-header">
+    <div class="container nav-wrap">
+      <a class="brand" href="/index.html" aria-label="SnakeSushi ana səhifə">
+        <img src="./images/snake-sushi-logo.png" alt="SnakeSushi loqo">
+      </a>
+
+      <button class="nav-toggle" aria-expanded="false" aria-controls="primary-nav" aria-label="Menyu aç">
+        <span class="bar"></span><span class="bar"></span><span class="bar"></span>
+      </button>
+
+      <nav id="primary-nav" class="nav">
+        <ul>
+          <li><a href="/index.html">Ana səhifə</a></li>
+          <li><a href="/menu.html">Menyu</a></li>
+          <li><a href="/contact.html">Əlaqə</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Page content (example) -->
+  <main class="page">
+  <section class="hero">
+    <div class="hero-inner container">
+      <h1 class="hero-title">Təzə suşi, parlaq dadlar</h1>
+      <p class="hero-desc">
+        Günlük seçilmiş inqrediyentlərlə hazırlanan rollar və suşilər.
+        İsti, sərin və hər zövqə uyğun kombinlər SnakeSushi-də.
+      </p>
+
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="/menu.html" aria-label="Menyuya bax">Menyuya bax</a>
+        <!-- Telefon nömrəsini lazım olanla dəyiş -->
+        <a class="btn btn-outline" href="tel:+994000000000" aria-label="Bizə zəng et">Zəng et</a>
+      </div>
+    </div>
+  </section>
+<section class="about" id="haqqimizda">
+  <div class="container about-grid">
+    <div class="about-text">
+      <h2 class="section-title">SnakeSushi haqqında</h2>
+      <p class="about-lead">
+        SnakeSushi — təzə inqrediyentlər, balanslı dadlar və sadə təqdimat fəlsəfəsi ilə
+        hazırlanmış suşi və rollar. Hər porsiya sifarişdən sonra hazırlanır ki, masanıza
+        yalnız ən təzə və ləzzətli dadlar gəlsin.
+      </p>
+      <p class="about-body">
+        Seçimimizdə klassik Kaliforniya rollarından tutmuş ədviyyəli “signature”
+        kombinasiyalaradək hər zövq üçün alternativ var. Məqsədimiz keyfiyyəti sabit saxlamaq,
+        xidmətimizi sadə və sürətli etmək, ziyarət və ya takeaway zamanı eyni təcrübəni təqdim
+        etməkdir.
+      </p>
+    </div>
+
+    <figure class="about-media">
+      <img
+        src="/images/about-snake-sushi.webp"
+        alt="SnakeSushi mətbəxindən təzə hazırlanmış rollar"
+        loading="lazy"
+      />
+    </figure>
+  </div>
+</section>
+<section class="values" id="deyerlerimiz">
+  <div class="container">
+    <h2 class="section-title">Dəyərlərimiz</h2>
+
+    <p class="values-intro">
+      SnakeSushi-də hər detal önəmlidir: inqrediyentin seçimi, hazırlanma sürəti və təqdimat.
+      Missiyamız — hər dəfə stabil dad, gülərüz xidmət və səmimi təcrübə təqdim etməkdir.
+    </p>
+
+    <div class="values-grid">
+      <!-- Təzəlik -->
+      <article class="value-card">
+        <div class="value-icon" aria-hidden="true">
+          <!-- leaf -->
+          <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M3 21c9 0 15-6 15-15V3h-3C6 3 3 9 3 21z"></path>
+            <path d="M9 15c0-3 2-6 6-6"></path>
+          </svg>
+        </div>
+        <h3>Təzəlik</h3>
+        <p>Rollar sifarişdən sonra hazırlanır. Günlük seçilmiş inqrediyentlərlə həmişə tərtəmiz dad.</p>
+      </article>
+
+      <!-- Keyfiyyət -->
+      <article class="value-card">
+        <div class="value-icon" aria-hidden="true">
+          <!-- star -->
+          <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M12 3l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 18.8 6.2 21l1.1-6.5-4.7-4.6 6.5-.9L12 3z"/>
+          </svg>
+        </div>
+        <h3>Keyfiyyət sabitliyi</h3>
+        <p>Reseptlərimiz standartlaşdırılıb — hər ziyarətdə eyni səviyyəli dad və tekstura.</p>
+      </article>
+
+      <!-- Sürət -->
+      <article class="value-card">
+        <div class="value-icon" aria-hidden="true">
+          <!-- clock -->
+          <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8">
+            <circle cx="12" cy="12" r="9"></circle>
+            <path d="M12 7v5l3 3"></path>
+          </svg>
+        </div>
+        <h3>Sürət</h3>
+        <p>Sadə proses və çevik komanda sayəsində sifarişlər vaxtında hazır olur.</p>
+      </article>
+
+      <!-- Qonaqpərvərlik -->
+      <article class="value-card">
+        <div class="value-icon" aria-hidden="true">
+          <!-- heart -->
+          <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M20.8 8.6a5.5 5.5 0 0 0-9.6-3.9L11 4.9l-.2-.2A5.5 5.5 0 1 0 2 12.6l.2.2L11 21l8.8-8.2.2-.2a5.5 5.5 0 0 0 .8-4z"/>
+          </svg>
+        </div>
+        <h3>Qonaqpərvərlik</h3>
+        <p>Gülərüz xidmət, səmimi münasibət və diqqətli kommunikasiya hər bir müştəri üçün.</p>
+      </article>
+
+      <!-- Şəffaflıq -->
+      <article class="value-card">
+        <div class="value-icon" aria-hidden="true">
+          <!-- eye -->
+          <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"></path>
+            <circle cx="12" cy="12" r="3"></circle>
+          </svg>
+        </div>
+        <h3>Şəffaflıq</h3>
+        <p>İnqrediyentlərin mənşəyi, qiymət və porsiya ölçüləri açıq şəkildə paylaşılır.</p>
+      </article>
+
+      <!-- Davamlılıq -->
+      <article class="value-card">
+        <div class="value-icon" aria-hidden="true">
+          <!-- recycle -->
+          <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M7.4 6.1L9.6 2l4.1 2.4M6 8l1.4-1.9M3 13l2.1 3.6A5 5 0 0 0 9.4 19H12"/>
+            <path d="M17 8h-2.6a5 5 0 0 0-4.3 2.5L9 12m12 1l-2.1-3.6A5 5 0 0 0 14.6 7H12"/>
+            <path d="M15 22l-2.2-4.1L8.7 20M18 16l-1.4 1.9"/>
+          </svg>
+        </div>
+        <h3>Davamlılıq</h3>
+        <p>İsrafın azaldılması və ekoloji qablaşdırma ilə məsuliyyətli fəaliyyət.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+  </main>
+
+  <footer class="site-footer">
+  <div class="container footer-grid">
+    <!-- Brand / Summary -->
+    <div class="footer-brand">
+      <a href="/index.html" class="footer-logo" aria-label="SnakeSushi ana səhifə">
+        <img src="./images/snake-sushi-logo.png" alt="SnakeSushi loqo">
+        <span>SnakeSushi</span>
+      </a>
+      <p class="footer-desc">
+        SnakeSushi — təzə inqrediyentlərlə hazırlanan suşi və rollar. Sadə menyu, sabit dad,
+        səmimi xidmət. Gəlin, fərqi hiss edin.
+      </p>
+    </div>
+
+    <!-- Links -->
+    <nav class="footer-links" aria-label="Sürətli keçidlər">
+      <h3>Keçidlər</h3>
+      <ul>
+        <li><a href="/index.html">Ana səhifə</a></li>
+        <li><a href="/menu.html">Menyu</a></li>
+        <li><a href="/contact.html">Əlaqə</a></li>
+      </ul>
+    </nav>
+
+    <!-- Social -->
+    <div class="footer-social">
+      <h3>Bizi izləyin</h3>
+      <div class="social-row">
+        <!-- IG -->
+        <a
+          class="social-btn"
+          href="https://www.instagram.com/snakesushiaz" target="_blank" rel="noopener noreferrer"
+          aria-label="Instagram-da SnakeSushi"
+          title="Instagram"
+        >
+          <!-- instagram icon -->
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-instagram-icon lucide-instagram"><rect width="20" height="20" x="2" y="2" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/></svg>
+          <span>Instagram</span>
+        </a>
+
+        <!-- WhatsApp -->
+        <a
+          class="social-btn"
+          href="https://wa.me/994507668990?text=Salam%20SnakeSushi!%20Sifari%C5%9F%20verm%C9%99k%20ist%C9%99yir%C9%99m."
+          target="_blank" rel="noopener noreferrer"
+          aria-label="WhatsApp ilə əlaqə"
+          title="WhatsApp"
+        >
+          <!-- whatsapp icon -->
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 20 20"><path fill="#fff" d="M17.05 2.91A9.82 9.82 0 0 0 10.04 0C4.58 0 .13 4.45.13 9.91c0 1.75.46 3.45 1.32 4.95L.05 20l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01Zm-7.01 15.24c-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.26 8.26 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.24-8.24 2.2 0 4.27.86 5.82 2.42a8.18 8.18 0 0 1 2.41 5.83c.02 4.54-3.68 8.23-8.22 8.23Zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.12-.17.25-.64.81-.78.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.51.11-.11.25-.29.37-.43s.17-.25.25-.41c.08-.17.04-.31-.02-.43s-.56-1.34-.76-1.84c-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.22.25-.86.85-.86 2.07 0 1.22.89 2.4 1.01 2.56.12.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.14-1.18-.07-.11-.22-.16-.47-.28Z"/></svg>          <span>WhatsApp</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-bottom">
+    <div class="container">
+      <p>© <span id="y"></span> SnakeSushi • Bütün hüquqlar qorunur</p>
+    </div>
+  </div>
+</footer>
+
+
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>

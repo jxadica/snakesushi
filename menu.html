@@ -1,0 +1,516 @@
+<!DOCTYPE html>  
+<html lang="az">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Menyu — SnakeSushi</title>
+
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/style.css" />
+
+  <style>
+    /* ===== Existing card/grid styles (unchanged) ===== */
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 2rem;
+      margin-top: 1rem;
+    }
+    .menu-card {
+      background: #fff;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      transition: transform .3s ease;
+    }
+    .menu-card:hover { transform: translateY(-5px); }
+    .menu-card img { width: 100%; height: 200px; object-fit: cover; }
+    .menu-card-content { padding: 1.5rem; }
+    .menu-card-title {
+      font-family: 'Exo 2', sans-serif; font-weight: 700;
+      font-size: 1.25rem; margin-bottom: .5rem; color: #333;
+    }
+    .menu-card-desc { font-family: 'Inter', sans-serif; color: #666; margin-bottom: 1rem; line-height: 1.5; }
+    .menu-card-price { font-family: 'Exo 2', sans-serif; font-weight: 700; font-size: 1.5rem; color: #e63946; }
+    .menu-loading, .menu-error, .menu-empty { text-align: center; padding: 2rem; font-family: 'Inter', sans-serif; grid-column: 1 / -1; }
+    .menu-error { color: #e63946; }
+
+    /* ===== Sticky tabs bar ===== */
+    .menu-tabs-wrap {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: #ffffffcc;
+      backdrop-filter: saturate(180%) blur(8px);
+      border-bottom: 1px solid #eee;
+    }
+    .menu-tabs {
+      display: flex;
+      overflow-x: auto;
+      gap: .5rem;
+      padding: .75rem .5rem;
+      scroll-snap-type: x mandatory;
+      -webkit-overflow-scrolling: touch;
+    }
+    .menu-tabs::-webkit-scrollbar { height: 6px; }
+    .menu-tabs::-webkit-scrollbar-thumb { background: #ddd; border-radius: 999px; }
+
+    .menu-tab {
+      flex: 0 0 auto;
+      scroll-snap-align: start;
+      border: 1px solid #e5e7eb;
+      background: #fff;
+      color: #111827;
+      font-family: 'Inter', sans-serif;
+      font-weight: 600;
+      font-size: .95rem;
+      padding: .55rem .9rem;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all .2s ease;
+      white-space: nowrap;
+    }
+    .menu-tab:hover { border-color: #d1d5db; }
+    .menu-tab[aria-selected="true"] {
+      background: #e63946;
+      color: #fff;
+      border-color: #e63946;
+      box-shadow: 0 2px 10px rgba(230,57,70,0.25);
+    }
+
+    /* ===== Section headers ===== */
+    .menu-section {
+      padding: 1rem 0 0;
+    }
+    .menu-section-header {
+      display: flex; align-items: center; gap: .75rem;
+      margin: 1.5rem 0 .75rem;
+    }
+    .menu-section-title {
+      font-family: 'Exo 2', sans-serif;
+      font-weight: 700;
+      font-size: clamp(1.25rem, 1.1rem + 0.8vw, 1.75rem);
+      color: #111827;
+      margin: 0;
+    }
+    .menu-section-rule {
+      height: 1px; background: #eee; flex: 1;
+    }
+
+    /* Smaller cards on narrow screens */
+    @media (max-width: 480px) {
+      .menu-grid { grid-template-columns: 1fr; gap: 1rem; }
+      .menu-card-content { padding: 1rem; }
+      .menu-card-title { font-size: 1.1rem; }
+      .menu-card-price { font-size: 1.25rem; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-wrap">
+      <a class="brand" href="/index.html" aria-label="SnakeSushi ana səhifə">
+        <img src="./images/snake-sushi-logo.png" alt="SnakeSushi loqo" />
+      </a>
+
+      <button class="nav-toggle" aria-expanded="false" aria-controls="primary-nav" aria-label="Menyu aç">
+        <span class="bar"></span><span class="bar"></span><span class="bar"></span>
+      </button>
+
+      <nav id="primary-nav" class="nav">
+        <ul>
+          <li><a href="/index.html">Ana səhifə</a></li>
+          <li><a href="/menu.html" aria-current="page">Menyu</a></li>
+          <li><a href="/contact.html">Əlaqə</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container menu-page">
+    <h1 class="page-title">Menyu</h1>
+
+    <!-- Sticky tabs -->
+    <div class="menu-tabs-wrap" aria-label="Menyu bölmələri">
+      <nav id="menu-tabs" class="menu-tabs" role="tablist"></nav>
+    </div>
+
+    <!-- Sections will be injected here -->
+    <div id="menu-sections"></div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <!-- Brand / Summary -->
+      <div class="footer-brand">
+        <a href="/index.html" class="footer-logo" aria-label="SnakeSushi ana səhifə">
+          <img src="./images/snake-sushi-logo.png" alt="SnakeSushi loqo" />
+          <span>SnakeSushi</span>
+        </a>
+        <p class="footer-desc">
+          SnakeSushi — təzə inqrediyentlərlə hazırlanan suşi və rollar. Sadə menyu, sabit dad,
+          səmimi xidmət. Gəlin, fərqi hiss edin.
+        </p>
+      </div>
+
+      <!-- Links -->
+      <nav class="footer-links" aria-label="Sürətli keçidlər">
+        <h3>Keçidlər</h3>
+        <ul>
+          <li><a href="/index.html">Ana səhifə</a></li>
+          <li><a href="/menu.html">Menyu</a></li>
+          <li><a href="/contact.html">Əlaqə</a></li>
+        </ul>
+      </nav>
+
+      <!-- Social -->
+      <div class="footer-social">
+        <h3>Bizi izləyin</h3>
+        <div class="social-row">
+          <a class="social-btn" href="https://www.instagram.com/snakesushiaz" target="_blank" rel="noopener noreferrer" aria-label="Instagram-da SnakeSushi" title="Instagram">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="20" x="2" y="2" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/></svg>
+            <span>Instagram</span>
+          </a>
+          <a class="social-btn" href="https://wa.me/994507668990?text=Salam%20SnakeSushi!%20Sifari%C5%9F%20verm%C9%99k%20ist%C9%99yir%C9%99m." target="_blank" rel="noopener noreferrer" aria-label="WhatsApp ilə əlaqə" title="WhatsApp">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 20 20"><path fill="#fff" d="M17.05 2.91A9.82 9.82 0 0 0 10.04 0C4.58 0 .13 4.45.13 9.91c0 1.75.46 3.45 1.32 4.95L.05 20l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01Zm-7.01 15.24c-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.26 8.26 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.24-8.24 2.2 0 4.27.86 5.82 2.42a8.18 8.18 0 0 1 2.41 5.83c.02 4.54-3.68 8.23-8.22 8.23Zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.12-.17.25-.64.81-.78.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.51.11-.11.25-.29.37-.43s.17-.25.25-.41c.08-.17.04-.31-.02-.43s-.56-1.34-.76-1.84c-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.22.25-.86.85-.86 2.07 0 1.22.89 2.4 1.01 2.56.12.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.14-1.18-.07-.11-.22-.16-.47-.28Z"/></svg>
+            <span>WhatsApp</span>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <div class="container">
+        <p>© <span id="y"></span> SnakeSushi • Bütün hüquqlar qorunur</p>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module">
+   // =================== SnakeSushi Menu (final JS) ===================
+// CORS-friendly fetch with credentials, resilient timeout & retry
+// =================================================================
+
+const API = "https://b8b5c6ba47fb.ngrok-free.app/menu";
+const IMAGE_ORIGIN = "https://b8b5c6ba47fb.ngrok-free.app";
+
+const tabsEl = document.getElementById("menu-tabs");
+const sectionsRoot = document.getElementById("menu-sections");
+
+// --- Virtualization config (tweak as you wish)
+const PAGE_SIZE = 12;        // how many cards per chunk
+const PREFETCH_PAGES = 1;    // how many chunks ahead to pre-render when idle
+
+function formatPrice(p) {
+  const n = typeof p === "number" ? p : Number(p);
+  return Number.isFinite(n) ? `${n.toFixed(2)} ₼` : "";
+}
+function formatSeasoning(s) {
+  if (Array.isArray(s)) return s.join(", ");
+  if (s == null) return "";
+  return String(s).replaceAll("\\n", "\n");
+}
+
+function getImageUrl(path) {
+  if (!path) return "";
+  const p = String(path).trim();
+  if (/^https?:\/\//i.test(p)) return p;
+  if (p.startsWith("/")) return IMAGE_ORIGIN + p;
+  return IMAGE_ORIGIN + "/" + p.replace(/^\.?\//, "");
+}
+
+function cardTemplate(item) {
+  const img = getImageUrl(item.imagePath);
+  const alt = item.name ?? "";
+  return `
+    <div class="menu-card">
+      ${img ? `<img src="${img}" alt="${alt}" loading="lazy" decoding="async" onerror="this.style.display='none'">` : ""}
+      <div class="menu-card-content">
+        <h3 class="menu-card-title">${item.name ?? ""}</h3>
+        <p class="menu-card-desc">${formatSeasoning(item.seasoning)}</p>
+        <p class="menu-card-price">${formatPrice(item.price)}</p>
+      </div>
+    </div>
+  `;
+}
+
+function sectionShell({ id, title }) {
+  // Includes a sentinel for lazy-loading chunks
+  return `
+    <section id="${id}" class="menu-section" aria-labelledby="${id}-title">
+      <div class="menu-section-header">
+        <h2 class="menu-section-title" id="${id}-title">${title}</h2>
+        <div class="menu-section-rule" aria-hidden="true"></div>
+      </div>
+      <div class="menu-grid" data-grid="${id}"></div>
+      <div class="menu-loading" data-sentinel="${id}" aria-live="polite">Yüklənir...</div>
+    </section>
+  `;
+}
+function tabButtonTemplate({ id, title, selected = false }) {
+  return `<button class="menu-tab" role="tab" aria-controls="${id}" aria-selected="${selected ? "true" : "false"}" data-target="#${id}">${title}</button>`;
+}
+function showError(msg) {
+  sectionsRoot.innerHTML = `<div class="menu-error">${msg}</div>`;
+}
+
+// Utilities
+const slug = (s) => String(s || "Digər").trim().toLowerCase()
+  .replace(/\s+/g, "-")
+  .replace(/[^a-z0-9\-əöğçşıü]/gi, "");
+
+const normType = (s) => String(s || "Digər").replace(/\s+/g, " ").trim();
+
+// State for virtual rendering per section
+const sectionState = new Map(); // id -> { items, rendered, gridEl, sentinelEl }
+
+/**
+ * Minimal retry-once JSON fetch with better errors, credentials, and timeout.
+ */
+async function resilientFetchJson(url, { timeoutMs = 20000, ...opts } = {}, retries = 1) {
+  // Prefer built-in timeout signal if available (Chromium 115+, FF 118+, etc.)
+  let controller;
+  let signal = opts.signal;
+  if (!signal) {
+    if (AbortSignal && typeof AbortSignal.timeout === "function") {
+      signal = AbortSignal.timeout(timeoutMs);
+    } else {
+      controller = new AbortController();
+      signal = controller.signal;
+      setTimeout(() => controller.abort(new DOMException("menu fetch timed out", "TimeoutError")), timeoutMs);
+    }
+  }
+
+  const res = await fetch(url, {
+    headers: {
+      Accept: "application/json",
+      "ngrok-skip-browser-warning": "true", // keep headers minimal to reduce preflight cost
+      // Avoid extra custom headers unless absolutely necessary
+      ...(opts.headers || {})
+    },
+    ...opts,
+    signal
+  }).catch((e) => { throw e; });
+
+  if (!res.ok) {
+    // Retry once for transient gateway/timeouts from tunnels
+    if (retries > 0 && [502, 503, 504].includes(res.status)) {
+      await wait(600);
+      return resilientFetchJson(url, { timeoutMs, ...opts }, retries - 1);
+    }
+    const bodyText = await safeText(res);
+    throw new Error(`HTTP ${res.status} ${res.statusText}${bodyText ? ` — ${bodyText.slice(0, 200)}` : ""}`);
+  }
+
+  const ct = (res.headers.get("Content-Type") || "").toLowerCase();
+  if (!ct.includes("application/json")) {
+    const txt = await safeText(res);
+    throw new Error(`Non-JSON response (${ct})${txt ? ` — ${txt.slice(0, 200)}` : ""}`);
+  }
+  return res.json();
+}
+
+function wait(ms) { return new Promise(r => setTimeout(r, ms)); }
+async function safeText(res) { try { return await res.text(); } catch { return ""; } }
+
+async function loadMenu() {
+  try {
+    const items = await resilientFetchJson(API, { timeoutMs: 20000 });
+
+    if (!Array.isArray(items)) {
+      console.error("Unexpected payload:", items);
+      showError("Gözlənilməyən məlumat quruluşu (array olmalıdır).");
+      return;
+    }
+
+    // Sort stable by id for determinism
+    items.sort((a, b) => Number(a.id) - Number(b.id));
+
+    // --- Group by backend 'type'
+    const groups = [];
+    const seen = new Map(); // type -> { id, title, items: [] }
+    for (const it of items) {
+      const t = normType(it.type);
+      const key = t || "Digər";
+      if (!seen.has(key)) {
+        const id = slug(key || "Digər");
+        const group = { id: id || "other", title: key || "Digər", items: [] };
+        seen.set(key, group);
+        groups.push(group); // preserve first-seen order
+      }
+      seen.get(key).items.push(it);
+    }
+
+    // Build tabs + empty section shells
+    tabsEl.innerHTML = groups
+      .map((g, i) => tabButtonTemplate({ id: g.id, title: g.title, selected: i === 0 }))
+      .join("");
+
+    sectionsRoot.innerHTML = groups.map(g => sectionShell(g)).join("");
+
+    // Initialize per-section state and first paint (small chunk)
+    for (const g of groups) {
+      const gridEl = document.querySelector(`[data-grid="${g.id}"]`);
+      const sentinelEl = document.querySelector(`[data-sentinel="${g.id}"]`);
+      sectionState.set(g.id, { items: g.items, rendered: 0, gridEl, sentinelEl });
+      if (g.items.length === 0) {
+        gridEl.innerHTML = `<div class="menu-empty">Bu bölmədə məhsul yoxdur.</div>`;
+        sentinelEl.remove();
+        continue;
+      }
+      renderNextChunk(g.id); // first chunk immediately
+      prefetchIdle(g.id);    // optionally pre-render one more chunk on idle time
+    }
+
+    setupTabsBehavior(groups);
+    setupInfiniteLoader(groups);
+
+  } catch (err) {
+    if (err?.name === "AbortError" || err?.name === "TimeoutError") {
+      console.warn("Fetch aborted:", err);
+      showError("Server çox məşğuldur və ya gec cavab verir. Zəhmət olmasa bir az sonra yenidən cəhd edin.");
+    } else {
+      console.error("Fetch/network error:", err);
+      showError("Şəbəkə xətası. Zəhmət olmasa sonra yenə cəhd edin.");
+    }
+  }
+}
+
+function renderNextChunk(sectionId) {
+  const state = sectionState.get(sectionId);
+  if (!state) return;
+
+  const { items, rendered, gridEl, sentinelEl } = state;
+  if (rendered >= items.length) return;
+
+  const next = items.slice(rendered, rendered + PAGE_SIZE);
+  const frag = document.createDocumentFragment();
+  const wrapper = document.createElement("div");
+  wrapper.innerHTML = next.map(cardTemplate).join("");
+  while (wrapper.firstChild) frag.appendChild(wrapper.firstChild);
+  gridEl.appendChild(frag);
+
+  state.rendered += next.length;
+
+  if (state.rendered >= items.length) {
+    // all done for this section
+    if (sentinelEl) sentinelEl.remove();
+  } else {
+    if (sentinelEl) sentinelEl.textContent = "Daha çox məhsul yüklənir...";
+  }
+}
+
+// Prefetch one extra page per section when the browser is idle
+function prefetchIdle(sectionId) {
+  if ("requestIdleCallback" in window) {
+    requestIdleCallback(() => {
+      for (let i = 0; i < PREFETCH_PAGES; i++) {
+        renderNextChunk(sectionId);
+      }
+    }, { timeout: 500 });
+  }
+}
+
+function setupInfiniteLoader(groups) {
+  // One IO that watches all sentinels
+  const io = new IntersectionObserver((entries) => {
+    for (const en of entries) {
+      if (!en.isIntersecting) continue;
+      const sentinel = en.target;
+      const sectionId = sentinel.getAttribute("data-sentinel");
+      renderNextChunk(sectionId);
+    }
+  }, {
+    root: null,
+    rootMargin: "1000px 0px 1000px 0px", // start loading long before reaching
+    threshold: 0
+  });
+
+  for (const g of groups) {
+    const s = sectionState.get(g.id);
+    if (s?.sentinelEl && s.items.length > 0) io.observe(s.sentinelEl);
+  }
+
+  // Reconnect on resize to keep things robust
+  window.addEventListener("resize", () => {
+    io.disconnect();
+    for (const g of groups) {
+      const s = sectionState.get(g.id);
+      if (s?.sentinelEl && document.body.contains(s.sentinelEl)) io.observe(s.sentinelEl);
+    }
+  });
+}
+
+function setupTabsBehavior(groups) {
+  const tabs = Array.from(tabsEl.querySelectorAll(".menu-tab"));
+  const sections = groups.map(s => document.getElementById(s.id)).filter(Boolean);
+
+  tabsEl.addEventListener("click", (e) => {
+    const btn = e.target.closest(".menu-tab");
+    if (!btn) return;
+    const targetSel = btn.getAttribute("data-target");
+    const target = document.querySelector(targetSel);
+    if (!target) return;
+
+    const offset = calcStickyOffset();
+    const top = target.getBoundingClientRect().top + window.scrollY - offset;
+
+    window.scrollTo({ top, behavior: "smooth" });
+    setActiveTab(btn); // optimistic update
+  });
+
+  // Section observer for active tab state
+  const io = new IntersectionObserver(onIntersect, {
+    root: null,
+    rootMargin: `-${calcStickyOffset()}px 0px -60% 0px`,
+    threshold: 0.0,
+  });
+  sections.forEach(sec => io.observe(sec));
+
+  function onIntersect(entries) {
+    const visible = entries
+      .filter(en => en.isIntersecting)
+      .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+
+    if (visible.length === 0) return;
+
+    const topmost = visible[0].target.id;
+    const targetBtn = tabs.find(b => b.getAttribute("data-target") === `#${topmost}`);
+    if (targetBtn) setActiveTab(targetBtn);
+  }
+
+  function setActiveTab(activeBtn) {
+    tabs.forEach(b => b.setAttribute("aria-selected", "false"));
+    activeBtn.setAttribute("aria-selected", "true");
+    activeBtn.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
+  }
+
+  // Recompute offsets on resize
+  let rAF = 0;
+  window.addEventListener("resize", () => {
+    cancelAnimationFrame(rAF);
+    rAF = requestAnimationFrame(() => {
+      io.disconnect();
+      sections.forEach(sec => io.observe(sec));
+    });
+  });
+}
+
+function calcStickyOffset() {
+  const tabsWrap = document.querySelector(".menu-tabs-wrap");
+  const header = document.querySelector(".site-header");
+  const tabsH = tabsWrap ? tabsWrap.getBoundingClientRect().height : 0;
+  const headerStyles = header ? getComputedStyle(header) : null;
+  const isHeaderFixed = headerStyles?.position === "fixed";
+  const headerH = isHeaderFixed ? header.getBoundingClientRect().height : 0;
+  return Math.round(tabsH + headerH + 8);
+}
+
+// Footer year + boot
+document.getElementById("y")?.append(new Date().getFullYear());
+document.addEventListener("DOMContentLoaded", loadMenu);
+
+  </script>
+</body>
+</html>

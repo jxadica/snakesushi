@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Admin — SnakeSushi</title>
+  <link rel="stylesheet" href="./css/style.css" />
+  <meta http-equiv="Referrer-Policy" content="strict-origin-when-cross-origin">
+  <meta http-equiv="X-Content-Type-Options" content="nosniff">
+  <style>
+    .admin-bar { display:flex; align-items:center; justify-content:space-between; gap:1rem; margin:.5rem 0 1rem; }
+    .btn { border:1px solid #e5e7eb; background:#fff; padding:.6rem .9rem; border-radius:10px; cursor:pointer; font-weight:600; }
+    .btn.primary { background:#e63946; color:#fff; border-color:#e63946; }
+    .btn.danger { background:#fff0f0; color:#b91c1c; border-color:#fecaca; }
+    .card-actions { display:flex; gap:.5rem; padding:0 1.5rem 1rem; }
+    .menu-card .menu-card-content { position: relative; }
+    .tag { display:inline-block; font-size:.75rem; padding:.15rem .5rem; background:#f3f4f6; border:1px solid #e5e7eb; border-radius:999px; margin-bottom:.5rem; }
+
+    .modal-backdrop { position:fixed; inset:0; background:rgba(0,0,0,.5); display:none; align-items:center; justify-content:center; z-index:100; }
+    .modal { width:min(680px, 92vw); background:#fff; border-radius:16px; box-shadow:0 10px 30px rgba(0,0,0,.2); padding:1rem; }
+    .modal header { display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:.25rem .5rem 1rem; }
+    .modal h3 { font-family:'Exo 2',sans-serif; font-weight:700; margin:0; }
+    .modal form { display:grid; grid-template-columns:1fr 1fr; gap:1rem; }
+    .modal form .full { grid-column:1 / -1; }
+    .modal label { font-weight:600; }
+    .modal input[type="text"], .modal input[type="number"], .modal textarea, .modal input[type="file"] {
+      width:100%; padding:.7rem .85rem; border:1px solid #e5e7eb; border-radius:10px;
+    }
+    .modal .footer { display:flex; justify-content:flex-end; gap:.5rem; margin-top:.75rem; }
+    .preview { width:100%; height:220px; object-fit:cover; border-radius:10px; border:1px dashed #e5e7eb; }
+    .hidden { display:none !important; }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-wrap">
+      <a class="brand" href="/index.html" aria-label="SnakeSushi ana səhifə">
+        <img src="./images/snake-sushi-logo.png" alt="SnakeSushi loqo" />
+      </a>
+      <nav class="nav">
+        <ul>
+          <li><a href="/menu.html">Menyu</a></li>
+          <li><button id="logoutBtn" class="btn">Çıxış</button></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container menu-page">
+    <h1 class="page-title">Admin Panel</h1>
+
+    <div class="admin-bar">
+      <div>
+        <button id="newBtn" class="btn primary">Yeni məhsul</button>
+      </div>
+      <div>
+        <button id="refreshBtn" class="btn">Yenilə</button>
+      </div>
+    </div>
+
+    <div class="menu-tabs-wrap" aria-label="Menyu bölmələri">
+      <nav id="menu-tabs" class="menu-tabs" role="tablist"></nav>
+    </div>
+
+    <div id="menu-sections"></div>
+  </main>
+
+  <!-- Modal -->
+  <div id="modalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="modal">
+      <header>
+        <h3 id="modalTitle">Məhsul</h3>
+        <button id="closeModal" class="btn">Bağla</button>
+      </header>
+
+      <form id="sushiForm" enctype="multipart/form-data">
+        <input type="hidden" id="sushiId" />
+        <div>
+          <label for="sushiName">Ad</label>
+          <input id="sushiName" type="text" required maxlength="100" />
+        </div>
+        <div>
+          <label for="sushiPrice">Qiymət (₼)</label>
+          <input id="sushiPrice" type="number" step="0.01" min="0" required />
+        </div>
+        <div class="full">
+          <label for="sushiType">Növ (məs: Maki, Classic Roll...)</label>
+          <input id="sushiType" list="typeList" type="text" required />
+          <datalist id="typeList"></datalist>
+        </div>
+        <div class="full">
+          <label for="sushiSeasoning">Tərkibi</label>
+          <textarea id="sushiSeasoning" rows="4" placeholder="Düyü, nori, ..."></textarea>
+        </div>
+        <div>
+          <label for="sushiImage">Şəkil (jpg/png, opsional)</label>
+          <input id="sushiImage" type="file" accept="image/*" />
+        </div>
+        <div>
+          <img id="imagePreview" class="preview" alt="Şəkil önbaxış" />
+        </div>
+        <div class="full footer">
+          <button type="button" id="cancelBtn" class="btn">Ləğv et</button>
+          <button type="submit" id="saveBtn" class="btn primary">Yadda saxla</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script type="module">
+    // ===== CONFIG =====
+    const API_BASE = "https://b8b5c6ba47fb.ngrok-free.app";
+    const ENDPOINTS = {
+      listMenu:  API_BASE + "/menu",                    // public JSON
+      upsert:    API_BASE + "/admin",                   // POST multipart (sushi + image)
+      del:       (id) => API_BASE + `/admin/${encodeURIComponent(id)}`, // DELETE (if implemented)
+      logout:    API_BASE + "/admin/logout"             // optional
+    };
+
+    // ngrok bypass headers (prevents HTML warning page)
+    const NGROK_HEADERS = {
+      "ngrok-skip-browser-warning": "true",
+      "Bypass-Tunnel-Reminder": "true"
+    };
+
+    // ===== Strict JSON reader =====
+    async function readJsonStrict(res) {
+      if (res.status === 204 || res.status === 205) return null;
+      const ct = (res.headers.get("content-type") || "").toLowerCase();
+      if (ct.includes("application/json")) return await res.json();
+      const text = await res.text();
+      if (/^\s*<!doctype html/i.test(text) || /^\s*<html/i.test(text)) {
+        throw new Error("HTML_RESPONSE_AUTH_OR_ERROR");
+      }
+      throw new Error(`UNEXPECTED_CONTENT_TYPE: ${ct} :: ${text.slice(0,200)}`);
+    }
+
+    // ===== UI refs =====
+    const tabsEl = document.getElementById("menu-tabs");
+    const sectionsRoot = document.getElementById("menu-sections");
+    const modalBackdrop = document.getElementById("modalBackdrop");
+    const closeModalBtn = document.getElementById("closeModal");
+    const cancelBtn = document.getElementById("cancelBtn");
+    const newBtn = document.getElementById("newBtn");
+    const refreshBtn = document.getElementById("refreshBtn");
+    const logoutBtn = document.getElementById("logoutBtn");
+
+    const formEl = document.getElementById("sushiForm");
+    const fldId = document.getElementById("sushiId");
+    const fldName = document.getElementById("sushiName");
+    const fldPrice = document.getElementById("sushiPrice");
+    const fldType = document.getElementById("sushiType");
+    const fldSeasoning = document.getElementById("sushiSeasoning");
+    const fldImage = document.getElementById("sushiImage");
+    const preview = document.getElementById("imagePreview");
+    const typeList = document.getElementById("typeList");
+    const modalTitle = document.getElementById("modalTitle");
+
+    // ===== State =====
+    let ALL_ITEMS = [];
+    let GROUPS = [];
+    const sectionState = new Map();
+    const PAGE_SIZE = 12;
+
+    // ===== Helpers =====
+    const escapeHTML = (s) => String(s ?? "").replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]));
+    const normType = (s) => String(s || "Digər").replace(/\s+/g, " ").trim();
+    const slug = (s) => String(s || "Digər").trim().toLowerCase().replace(/\s+/g,"-").replace(/[^a-z0-9\-əöğçşıü]/gi,"");
+    const IMAGE_ORIGIN = API_BASE;
+    function getImageUrl(path) {
+      if (!path) return "";
+      const p = String(path).trim();
+      if (/^https?:\/\//i.test(p)) return p;
+      if (p.startsWith("/")) return IMAGE_ORIGIN + p;
+      return IMAGE_ORIGIN + "/" + p.replace(/^\.?\//, "");
+    }
+    function mustBeLoggedIn(res) {
+      if (res && (res.status === 401 || res.status === 403)) {
+        alert("Sessiya bitib və ya icazə yoxdur. Yenidən daxil olun.");
+        location.href = "admin-login.html";
+        return true;
+      }
+      return false;
+    }
+    function setTypesDatalist() {
+      const types = [...new Set(ALL_ITEMS.map(x => normType(x.type)))].sort((a,b)=>a.localeCompare(b,'az'));
+      typeList.innerHTML = types.map(t => `<option value="${escapeHTML(t)}"></option>`).join("");
+    }
+    function getCookie(name) {
+      return document.cookie.split("; ").find(r => r.startsWith(name+"="))?.split("=")[1] || null;
+    }
+    function getCsrfOptional() {
+      const v = getCookie("XSRF-TOKEN");
+      return v ? decodeURIComponent(v) : null;
+    }
+
+    // ===== Load list ONLY from /menu (no cookies) =====
+    async function loadAll() {
+      try {
+        const r = await fetch(ENDPOINTS.listMenu, {
+          headers: { Accept: "application/json", ...NGROK_HEADERS },
+          credentials: "omit"
+        });
+        if (!r.ok) throw new Error("List failed: " + r.status);
+        const arr = await readJsonStrict(r);
+        if (!Array.isArray(arr)) throw new Error("Unexpected payload");
+        ALL_ITEMS = arr.slice().sort((a,b) => Number(a.id) - Number(b.id));
+        GROUPS = groupByType(ALL_ITEMS);
+        paint();
+        setTypesDatalist();
+      } catch (e) {
+        console.error("List parsing error:", e);
+        sectionsRoot.innerHTML = `<div class="menu-error">
+          /menu endpoint-indən JSON əldə edilə bilmədi. Ngrok xəbərdarlığını keçmək üçün xüsusi header-lər göndərilir.
+          Əgər yenə də alınmırsa, backend cavabının <code>Content-Type: application/json</code> olduğuna əmin olun.
+        </div>`;
+      }
+    }
+
+    function groupByType(items) {
+      const groups = [];
+      const seen = new Map();
+      for (const it of items) {
+        const t = normType(it.type);
+        if (!seen.has(t)) {
+          const id = slug(t);
+          const g = { id: id || "other", title: t || "Digər", items: [] };
+          seen.set(t, g);
+          groups.push(g);
+        }
+        seen.get(t).items.push(it);
+      }
+      return groups;
+    }
+
+    function cardTemplate(item) {
+      const img = getImageUrl(item.imagePath);
+      const alt = escapeHTML(item.name ?? "");
+      const type = escapeHTML(normType(item.type));
+      return `
+        <div class="menu-card" data-id="${escapeHTML(item.id)}">
+          ${img ? `<img src="${img}" alt="${alt}" loading="lazy" decoding="async" onerror="this.style.display='none'">` : ""}
+          <div class="menu-card-content">
+            <span class="tag">${type}</span>
+            <h3 class="menu-card-title">${alt}</h3>
+            <p class="menu-card-desc">${escapeHTML(String(item.seasoning ?? "").replaceAll("\\n","\n"))}</p>
+            <p class="menu-card-price">${Number(item.price ?? 0).toFixed(2)} ₼</p>
+          </div>
+          <div class="card-actions">
+            <button class="btn" data-action="edit" data-id="${escapeHTML(item.id)}">Düzəliş</button>
+            <button class="btn danger" data-action="delete" data-id="${escapeHTML(item.id)}">Sil</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function sectionShell({ id, title }) {
+      return `
+        <section id="${id}" class="menu-section" aria-labelledby="${id}-title">
+          <div class="menu-section-header">
+            <h2 class="menu-section-title" id="${id}-title">${escapeHTML(title)}</h2>
+            <div class="menu-section-rule" aria-hidden="true"></div>
+          </div>
+          <div class="menu-grid" data-grid="${id}"></div>
+          <div class="menu-loading" data-sentinel="${id}" aria-live="polite">Yüklənir...</div>
+        </section>
+      `;
+    }
+
+    function paint() {
+      tabsEl.innerHTML = GROUPS.map((g,i) =>
+        `<button class="menu-tab" role="tab" aria-controls="${g.id}" aria-selected="${i===0}" data-target="#${g.id}">${escapeHTML(g.title)}</button>`
+      ).join("");
+
+      sectionsRoot.innerHTML = GROUPS.map(sectionShell).join("");
+
+      sectionState.clear();
+      for (const g of GROUPS) {
+        const gridEl = document.querySelector(`[data-grid="${g.id}"]`);
+        const sentinelEl = document.querySelector(`[data-sentinel="${g.id}"]`);
+        sectionState.set(g.id, { items: g.items, rendered: 0, gridEl, sentinelEl });
+        if (g.items.length === 0) {
+          gridEl.innerHTML = `<div class="menu-empty">Bu bölmədə məhsul yoxdur.</div>`;
+          sentinelEl?.remove();
+        } else {
+          renderNextChunk(g.id);
+          prefetchIdle(g.id);
+        }
+      }
+
+      setupTabsBehavior(GROUPS);
+      setupInfiniteLoader(GROUPS);
+      wireCardActions();
+    }
+
+    function renderNextChunk(sectionId) {
+      const st = sectionState.get(sectionId);
+      if (!st) return;
+      const { items, rendered, gridEl, sentinelEl } = st;
+      if (rendered >= items.length) return;
+
+      const slice = items.slice(rendered, rendered + PAGE_SIZE);
+      const wrapper = document.createElement("div");
+      wrapper.innerHTML = slice.map(cardTemplate).join("");
+      const frag = document.createDocumentFragment();
+      while (wrapper.firstChild) frag.appendChild(wrapper.firstChild);
+      gridEl.appendChild(frag);
+
+      st.rendered += slice.length;
+
+      if (st.rendered >= items.length) {
+        sentinelEl?.remove();
+      } else if (sentinelEl) {
+        sentinelEl.textContent = "Daha çox məhsul yüklənir...";
+      }
+    }
+
+    function prefetchIdle(sectionId) {
+      if ("requestIdleCallback" in window) {
+        requestIdleCallback(()=>{ renderNextChunk(sectionId); }, { timeout: 500 });
+      }
+    }
+
+    function setupInfiniteLoader(groups) {
+      const io = new IntersectionObserver((entries) => {
+        for (const en of entries) {
+          if (!en.isIntersecting) continue;
+          renderNextChunk(en.target.getAttribute("data-sentinel"));
+        }
+      }, { root: null, rootMargin: "800px 0px 800px 0px", threshold: 0 });
+
+      for (const g of groups) {
+        const st = sectionState.get(g.id);
+        if (st?.sentinelEl && st.items.length > 0) io.observe(st.sentinelEl);
+      }
+      window.addEventListener("resize", () => {
+        io.disconnect();
+        for (const g of groups) {
+          const st = sectionState.get(g.id);
+          if (st?.sentinelEl && document.body.contains(st.sentinelEl)) io.observe(st.sentinelEl);
+        }
+      });
+    }
+
+    function setupTabsBehavior(groups) {
+      const tabs = Array.from(tabsEl.querySelectorAll(".menu-tab"));
+      const sections = groups.map(s => document.getElementById(s.id)).filter(Boolean);
+
+      tabsEl.addEventListener("click", (e) => {
+        const btn = e.target.closest(".menu-tab");
+        if (!btn) return;
+        const target = document.querySelector(btn.getAttribute("data-target"));
+        if (!target) return;
+        const top = target.getBoundingClientRect().top + window.scrollY - calcStickyOffset();
+        window.scrollTo({ top, behavior: "smooth" });
+        tabs.forEach(b => b.setAttribute("aria-selected","false"));
+        btn.setAttribute("aria-selected","true");
+        btn.scrollIntoView({ inline:"center", block:"nearest", behavior:"smooth" });
+      });
+
+      const io = new IntersectionObserver((entries) => {
+        const visible = entries.filter(e => e.isIntersecting).sort((a,b)=> a.boundingClientRect.top - b.boundingClientRect.top);
+        if (!visible.length) return;
+        const topId = visible[0].target.id;
+        const tbtn = tabs.find(b => b.getAttribute("data-target") === `#${topId}`);
+        if (tbtn) {
+          tabs.forEach(b => b.setAttribute("aria-selected","false"));
+          tbtn.setAttribute("aria-selected","true");
+          tbtn.scrollIntoView({ inline:"center", block:"nearest", behavior:"smooth" });
+        }
+      }, { root:null, rootMargin:`-${calcStickyOffset()}px 0px -60% 0px`, threshold:0 });
+      sections.forEach(s => io.observe(s));
+      window.addEventListener("resize", () => { io.disconnect(); sections.forEach(s=>io.observe(s)); });
+    }
+
+    function calcStickyOffset() {
+      const tabsWrap = document.querySelector(".menu-tabs-wrap");
+      const header = document.querySelector(".site-header");
+      const tabsH = tabsWrap ? tabsWrap.getBoundingClientRect().height : 0;
+      const isHeaderFixed = getComputedStyle(header).position === "fixed";
+      const headerH = isHeaderFixed ? header.getBoundingClientRect().height : 0;
+      return Math.round(tabsH + headerH + 8);
+    }
+
+    // ===== Card actions =====
+    function wireCardActions() {
+      sectionsRoot.addEventListener("click", (e) => {
+        const btn = e.target.closest("button[data-action]");
+        if (!btn) return;
+        const id = btn.getAttribute("data-id");
+        const action = btn.getAttribute("data-action");
+        if (action === "edit") onEdit(id);
+        else if (action === "delete") onDelete(id);
+      });
+    }
+
+    function findItem(id) {
+      return ALL_ITEMS.find(x => String(x.id) === String(id));
+    }
+
+    function openModal(mode, item) {
+      modalTitle.textContent = mode === "new" ? "Yeni məhsul" : "Məhsulu redaktə et";
+      fldId.value = item?.id ?? "";
+      fldName.value = item?.name ?? "";
+      fldPrice.value = item?.price ?? "";
+      fldType.value = (item?.type ? normType(item.type) : "");
+      fldSeasoning.value = (item?.seasoning ?? "").toString().replaceAll("\\n","\n");
+      fldImage.value = "";
+      preview.src = item?.imagePath ? getImageUrl(item.imagePath) : "";
+      preview.classList.toggle("hidden", !preview.src);
+      modalBackdrop.style.display = "flex";
+      modalBackdrop.setAttribute("aria-hidden", "false");
+    }
+    function closeModal() {
+      modalBackdrop.style.display = "none";
+      modalBackdrop.setAttribute("aria-hidden", "true");
+    }
+    function onEdit(id) {
+      const item = findItem(id);
+      if (!item) return;
+      openModal("edit", item);
+    }
+
+    async function onDelete(id) {
+      const item = findItem(id);
+      if (!item) return;
+      if (!confirm(`"${item.name}" silinsin? Bu əməliyyat geri qaytarılmır.`)) return;
+
+      // optional CSRF
+      const csrf = getCsrfOptional();
+      const headers = { ...NGROK_HEADERS };
+      if (csrf) headers["X-XSRF-TOKEN"] = csrf;
+
+      let res;
+      try {
+        res = await fetch(ENDPOINTS.del(item.id), {
+          method: "DELETE",
+          headers,
+          credentials: "omit"
+        });
+      } catch (e) {
+        alert("Sorğu göndərilə bilmədi (CORS və ya şəbəkə problemi).");
+        console.error(e);
+        return;
+      }
+
+      if (mustBeLoggedIn(res)) return;
+
+      if (res.ok) {
+        ALL_ITEMS = ALL_ITEMS.filter(x => String(x.id) !== String(item.id));
+        GROUPS = groupByType(ALL_ITEMS);
+        paint();
+      } else if (res.status === 404 || res.status === 405) {
+        alert("Serverdə silmə endpoint-i mövcud deyil. Backend-də DELETE /admin/{id} əlavə edilməlidir.");
+      } else {
+        const txt = await res.text().catch(()=> "");
+        alert("Silinmə alınmadı: " + res.status);
+        console.error("Delete failed:", res.status, txt);
+      }
+    }
+
+    // ===== Modal wiring =====
+    newBtn.addEventListener("click", () => openModal("new", null));
+    closeModalBtn.addEventListener("click", closeModal);
+    cancelBtn.addEventListener("click", closeModal);
+    modalBackdrop.addEventListener("click", (e) => { if (e.target === modalBackdrop) closeModal(); });
+
+    fldImage.addEventListener("change", () => {
+      const file = fldImage.files?.[0];
+      if (file) {
+        preview.src = URL.createObjectURL(file);
+        preview.classList.remove("hidden");
+      }
+    });
+
+    // ===== Save (POST /admin multipart) =====
+    formEl.addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const id = (fldId.value || "").trim();
+      const name = (fldName.value || "").trim();
+      const type = normType(fldType.value);
+      const price = Number(fldPrice.value);
+      const seasoning = (fldSeasoning.value || "").replaceAll("\r\n","\n");
+      if (!name || !type || !(price >= 0)) {
+        alert("Zəhmət olmasa bütün xanaları düzgün doldurun.");
+        return;
+      }
+
+      const sushi = { id: id || undefined, name, price, seasoning, type };
+
+      const fd = new FormData();
+      // IMPORTANT: mark the JSON part explicitly as application/json
+      fd.append("sushi", new Blob([JSON.stringify(sushi)], { type: "application/json" }));
+      const imgFile = fldImage.files?.[0];
+      if (imgFile) fd.append("image", imgFile); // backend expects "image"
+
+      const csrf = getCsrfOptional();
+      const headers = {
+        Accept: "application/json",            // <— important for content negotiation
+        ...NGROK_HEADERS,
+        ...(csrf ? { "X-XSRF-TOKEN": csrf } : {})
+      };
+
+      let res;
+      try {
+        res = await fetch(ENDPOINTS.upsert, {
+          method: "POST",
+          credentials: "omit",
+          headers,      // DO NOT set Content-Type for FormData
+          body: fd
+        });
+      } catch (e2) {
+        alert("Sorğu göndərilə bilmədi (CORS və ya şəbəkə problemi).");
+        console.error(e2);
+        return;
+      }
+
+      if (res.status === 401 || res.status === 403) {
+        alert("Sessiya bitib və ya icazə yoxdur. Yenidən daxil olun.");
+        location.href = "admin-login.html";
+        return;
+      }
+
+      if (res.ok) {
+        let saved = null;
+        try { saved = await readJsonStrict(res); } catch (e3) {
+          console.warn("Server JSON qaytarmadı, siyahını yeniləyirik:", e3);
+        }
+
+        if (sushi.id) {
+          const idx = ALL_ITEMS.findIndex(x => String(x.id) === String(sushi.id));
+          if (idx >= 0) ALL_ITEMS[idx] = saved || { ...ALL_ITEMS[idx], ...sushi };
+        } else {
+          if (saved) ALL_ITEMS.push(saved); else ALL_ITEMS.push(sushi);
+        }
+
+        GROUPS = groupByType(ALL_ITEMS.sort((a,b)=>Number(a.id)-Number(b.id)));
+        paint();
+        closeModal();
+
+        // Serverlə tam sinxron qalmaq üçün siyahını yenidən çək
+        try { await loadAll(); } catch {}
+      } else if (res.status === 404 || res.status === 405) {
+        alert("Serverdə POST /admin (multipart) endpoint-i yoxlanmalıdır.");
+      } else if (res.status === 415) {
+        const txt = await res.text().catch(()=>"");
+        console.error("415 Unsupported Media Type:", txt);
+        alert("415: Server multipart JSON hissəsini qəbul etmir. 'sushi' hissəsi application/json kimi göndərildi – backend mapping-ni yoxlayın.");
+      } else {
+        const txt = await res.text().catch(()=> "");
+        alert("Yadda saxlanılmadı: " + res.status);
+        console.error("Save failed:", res.status, txt);
+      }
+    });
+
+    // ===== Refresh & Logout =====
+    refreshBtn.addEventListener("click", () => loadAll().catch(() => alert("Yenilənmə xətası")));
+    logoutBtn.addEventListener("click", async () => {
+      try { await fetch(ENDPOINTS.logout, { method:"POST", credentials:"omit", headers: NGROK_HEADERS }); } catch {}
+      location.href = "admin-login.html";
+    });
+
+    // ===== Start =====
+    loadAll().catch(err => {
+      console.error(err);
+      sectionsRoot.innerHTML = `<div class="menu-error">Məlumatlar yüklənmədi.</div>`;
+    });
+  </script>
+</body>
+</html>

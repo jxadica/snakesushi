@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="az">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Əlaqə — SnakeSushi</title>
+
+  <!-- Fonts: Exo 2 (for headings/nav) + Inter (body) -->
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+
+  <!-- Your site stylesheet (kept) -->
+  <link rel="stylesheet" href="./css/style.css">
+
+  <!-- Page-specific additions (safe to keep inline) -->
+  <style>
+    /* H1 hero section with background image */
+    .page-title {
+      width: 100%;
+      height: 300px;
+      display: flex;
+      align-items: flex-end;          /* text at the bottom */
+      justify-content: center;        /* center horizontally */
+      margin: 0 0 2rem;
+      padding: 2rem 1rem;             /* space around text */
+      font-family: 'Exo 2', sans-serif;
+      font-size: clamp(2rem, 4vw, 3rem);
+      line-height: 1.1;
+      color: #fff;
+      text-align: center;
+      text-shadow: 0 2px 6px rgba(0,0,0,0.6);
+      background: url("./images/contact-hero.jpg") no-repeat center bottom / cover;
+      border-radius: 0;                /* ensure full-bleed look */
+    }
+
+    /* Two-column responsive grid for contact + delivery blocks */
+    .info-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+    }
+
+    /* Block base styling */
+    .contact-block,
+    .delivery-block {
+      padding: 2rem;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+      backdrop-filter: saturate(120%);
+    }
+
+    /* Individual background colors */
+    .contact-block {
+      background: #f7f7f7; /* light gray */
+    }
+    .delivery-block {
+      background: #f2f7ff; /* light blue */
+    }
+
+    /* Make social/contact rows breathe a bit */
+    .contact-list,
+    .delivery-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem 1rem;
+      align-items: center;
+    }
+
+    .contact-item {
+      display: inline-flex;
+      align-items: center;
+      gap: .5rem;
+      padding: .5rem .75rem;
+      border-radius: 8px;
+      background: #fff;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .contact-social {
+      display: inline-flex;
+      align-items: center;
+      gap: .5rem;
+      padding: .5rem .75rem;
+      border-radius: 999px;
+      background: #fff;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+      text-decoration: none;
+      color: inherit;
+    }
+
+    /* Buttons (inherits your existing styles if defined) */
+    .btn {
+      display: inline-block;
+      padding: .75rem 1rem;
+      border-radius: 10px;
+      text-decoration: none;
+      font-weight: 600;
+      transition: transform .08s ease, box-shadow .2s ease;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-primary {
+      background: #111;
+      color: #fff;
+    }
+    .btn-outline {
+      background: transparent;
+      color: #111;
+      border: 2px solid #111;
+    }
+
+    /* Responsive tweaks */
+    @media (max-width: 992px) {
+      .info-grid {
+        gap: 1.5rem;
+      }
+    }
+    @media (max-width: 768px) {
+      .info-grid {
+        grid-template-columns: 1fr;
+      }
+      .page-title {
+        height: 220px;
+        padding: 1.25rem 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <header class="site-header">
+    <div class="container nav-wrap">
+      <a class="brand" href="/index.html" aria-label="SnakeSushi ana səhifə">
+        <img src="./images/snake-sushi-logo.png" alt="SnakeSushi loqo">
+      </a>
+
+      <button class="nav-toggle" aria-expanded="false" aria-controls="primary-nav" aria-label="Menyu aç">
+        <span class="bar"></span><span class="bar"></span><span class="bar"></span>
+      </button>
+
+      <nav id="primary-nav" class="nav">
+        <ul>
+          <li><a href="/index.html">Ana səhifə</a></li>
+          <li><a href="/menu.html">Menyu</a></li>
+          <li><a href="/contact.html">Əlaqə</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Page content -->
+  <main class="contact-page">
+    <!-- Hero title -->
+     <div class="page-title-holder">
+
+       <h1 class="">Əlaqə</h1>
+     </div>
+
+    <!-- Two-column contact + delivery -->
+    <div class=" container info-grid">
+      <section class="contact-block">
+        <h2>Bizimlə əlaqə</h2>
+        <p class="contact-desc">
+          Sifariş, sual və ya geri bildirim üçün birbaşa əlaqə saxlaya bilərsiniz.
+        </p>
+
+        <div class="contact-list">
+          <!-- Phone -->
+          <a class="contact-social" href="tel:+994507668990">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-phone-icon lucide-phone"><path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384"/></svg> +994 50 766 89 90
+          </a>
+
+          <a
+            class="contact-social" href="https://wa.me/994507668990?text=Salam%20SnakeSushi!%20Sifari%C5%9F%20verm%C9%99k%20ist%C9%99yir%C9%99m."
+            target="_blank" rel="noopener" title="WhatsApp"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" class="bi bi-whatsapp" viewBox="0 0 16 16">
+              <path d="M13.601 2.326A7.85 7.85 0 0 0 7.994 0C3.627 0 .068 3.558.064 7.926c0 1.399.366 2.76 1.057 3.965L0 16l4.204-1.102a7.9 7.9 0 0 0 3.79.965h.004c4.368 0 7.926-3.558 7.93-7.93A7.9 7.9 0 0 0 13.6 2.326zM7.994 14.521a6.6 6.6 0 0 1-3.356-.92l-.24-.144-2.494.654.666-2.433-.156-.251a6.56 6.56 0 0 1-1.007-3.505c0-3.626 2.957-6.584 6.591-6.584a6.56 6.56 0 0 1 4.66 1.931 6.56 6.56 0 0 1 1.928 4.66c-.004 3.639-2.961 6.592-6.592 6.592m3.615-4.934c-.197-.099-1.17-.578-1.353-.646-.182-.065-.315-.099-.445.099-.133.197-.513.646-.627.775-.114.133-.232.148-.43.05-.197-.1-.836-.308-1.592-.985-.59-.525-.985-1.175-1.103-1.372-.114-.198-.011-.304.088-.403.087-.088.197-.232.296-.346.1-.114.133-.198.198-.33.065-.134.034-.248-.015-.347-.05-.099-.445-1.076-.612-1.47-.16-.389-.323-.335-.445-.34-.114-.007-.247-.007-.38-.007a.73.73 0 0 0-.529.247c-.182.198-.691.677-.691 1.654s.71 1.916.81 2.049c.098.133 1.394 2.132 3.383 2.992.47.205.84.326 1.129.418.475.152.904.129 1.246.08.38-.058 1.171-.48 1.338-.943.164-.464.164-.86.114-.943-.049-.084-.182-.133-.38-.232"/>
+            </svg>
+            <span>WhatsApp</span>
+          </a>
+
+          <a
+            class="contact-social" href="https://www.instagram.com/snakesushiaz"
+            target="_blank" rel="noopener" title="Instagram"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-instagram-icon lucide-instagram"><rect width="20" height="20" x="2" y="2" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/></svg>
+            <span>Instagram</span>
+          </a>
+        </div>
+      </section>
+
+      <!-- Delivery -->
+      <section class="delivery-block">
+        <h2>Çatdırılma</h2>
+        <p class="contact-desc">
+          SnakeSushi hazırda yalnız <strong>Bolt</strong> və <strong>Wolt</strong> vasitəsilə çatdırılır.
+        </p>
+
+        <div class="delivery-links">
+          <a
+            class="btn btn-primary"
+            href="https://food.bolt.eu/en-US/335-baku/p/164715-snake-sushi?utm_source=share_provider&utm_medium=product&utm_content=menu_header"
+            target="_blank" rel="noopener"
+          >Bolt Food ilə sifariş et</a>
+
+          <a
+            class="btn btn-outline"
+            href="https://wolt.com/en/aze/baku/restaurant/snake-sushi"
+            target="_blank" rel="noopener"
+          >Wolt ilə sifariş et</a>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <!-- Brand / Summary -->
+      <div class="footer-brand">
+        <a href="/index.html" class="footer-logo" aria-label="SnakeSushi ana səhifə">
+          <img src="./images/snake-sushi-logo.png" alt="SnakeSushi loqo">
+          <span>SnakeSushi</span>
+        </a>
+        <p class="footer-desc">
+          SnakeSushi — təzə inqrediyentlərlə hazırlanan suşi və rollar. Sadə menyu, sabit dad,
+          səmimi xidmət. Gəlin, fərqi hiss edin.
+        </p>
+      </div>
+
+      <!-- Links -->
+      <nav class="footer-links" aria-label="Sürətli keçidlər">
+        <h3>Keçidlər</h3>
+        <ul>
+          <li><a href="/index.html">Ana səhifə</a></li>
+          <li><a href="/menu.html">Menyu</a></li>
+          <li><a href="/contact.html">Əlaqə</a></li>
+        </ul>
+      </nav>
+
+      <!-- Social -->
+      <div class="footer-social">
+        <h3>Bizi izləyin</h3>
+        <div class="social-row">
+          <!-- IG -->
+          <a
+            class="social-btn"
+            href="https://www.instagram.com/snakesushiaz" target="_blank" rel="noopener noreferrer"
+            aria-label="Instagram-da SnakeSushi"
+            title="Instagram"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-instagram-icon lucide-instagram"><rect width="20" height="20" x="2" y="2" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/></svg>
+            <span>Instagram</span>
+          </a>
+
+          <!-- WhatsApp -->
+          <a
+            class="social-btn"
+            href="https://wa.me/994507668990?text=Salam%20SnakeSushi!%20Sifari%C5%9F%20verm%C9%99k%20ist%C9%99yir%C9%99m."
+            target="_blank" rel="noopener noreferrer"
+            aria-label="WhatsApp ilə əlaqə"
+            title="WhatsApp"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 20 20"><path fill="#fff" d="M17.05 2.91A9.82 9.82 0 0 0 10.04 0C4.58 0 .13 4.45.13 9.91c0 1.75.46 3.45 1.32 4.95L.05 20l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01Zm-7.01 15.24c-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.26 8.26 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.24-8.24 2.2 0 4.27.86 5.82 2.42a8.18 8.18 0 0 1 2.41 5.83c.02 4.54-3.68 8.23-8.22 8.23Zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.12-.17.25-.64.81-.78.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.51.11-.11.25-.29.37-.43s.17-.25.25-.41c.08-.17.04-.31-.02-.43s-.56-1.34-.76-1.84c-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.22.25-.86.85-.86 2.07 0 1.22.89 2.4 1.01 2.56.12.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.14-1.18-.07-.11-.22-.16-.47-.28Z"/></svg>
+            <span>WhatsApp</span>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <div class="container">
+        <p>© <span id="y"></span> SnakeSushi • Bütün hüquqlar qorunur</p>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>
