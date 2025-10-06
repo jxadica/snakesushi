@@ -192,8 +192,8 @@
 // CORS-friendly fetch with credentials, resilient timeout & retry
 // =================================================================
 
-const API = "https://b8b5c6ba47fb.ngrok-free.app/menu";
-const IMAGE_ORIGIN = "https://b8b5c6ba47fb.ngrok-free.app";
+const API = "http://localhost:8080/menu";
+const IMAGE_ORIGIN = "http://localhost:8080/image";
 
 const tabsEl = document.getElementById("menu-tabs");
 const sectionsRoot = document.getElementById("menu-sections");
@@ -221,7 +221,7 @@ function getImageUrl(path) {
 }
 
 function cardTemplate(item) {
-  const img = getImageUrl(item.imagePath);
+  const img = getImageUrl(`${IMAGE_ORIGIN}/${item.id}`);
   const alt = item.name ?? "";
   return `
     <div class="menu-card">
